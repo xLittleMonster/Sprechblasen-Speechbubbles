@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Magical Enter Fantasy</title>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Quicksand:wght@600&display=swap');
+
+    body {
+        background-color: #0d0d16; 
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+        font-family: 'Quicksand', sans-serif;
+        gap: 30px;
+    }
+
+    .bubble {
+        width: 400px;
+        height: 200px; 
+        padding: 20px;       
+        position: relative;
+        background: radial-gradient(circle, #fdf5e6 0%, #f5deb3 100%);
+        border: 3px solid #5d4037; 
+        border-radius: 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center; 
+        text-align: center;
+        box-sizing: border-box; 
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+        overflow: hidden;
+    }
+
+    @keyframes magicSequence {
+        0% { opacity: 0; transform: scale(0.9) translateY(10px); filter: blur(10px); }
+        3% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); } 
+        97% { opacity: 1; transform: scale(1); filter: blur(0); } 
+        100% { opacity: 0; transform: scale(1.1); filter: blur(10px); }
+    }
+
+    .fade-animation {
+        animation: magicSequence 20s forwards;
+    }
+
+    .star {
+        position: absolute;
+        color: #8b4513;
+        font-size: 1.3rem;
+    }
+
+    .star-tl { top: 12px; left: 12px; }
+    .star-tr { top: 12px; right: 12px; }
+    .star-bl { bottom: 12px; left: 12px; }
+    .star-br { bottom: 12px; right: 12px; }
+
+    #placeholder {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        color: #555555;
+        font-style: italic;
+        font-size: 1.8rem;
+        opacity: 0.6;
+        text-align: center;
+        pointer-events: none;
+    }
+
+    #dynamic-text {
+        font-size: 1.35rem; 
+        font-weight: 600;
+        line-height: 1.4;
+        max-width: 85%; 
+        word-wrap: break-word;
+        word-break: break-word;
+        overflow-wrap: break-word;
+        transition: opacity 0.6s ease;
+        position: relative;
+        top: 0;
+    }
+
+    .input-style {
+        color: #2c1e14;
+        font-style: normal;
+        display: block;
+        text-align: center;
+    }
+
+    .input-container {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        width: 400px; /* gleiche Breite wie die Sprechblase */
+        align-items: center;
+    }
+
+    textarea {
+        width: 100%; /* Textarea passt sich der Containerbreite an */
+        background: #1a1a2e;
+        border: 2px solid #ff1493;
+        border-radius: 20px;
+        color: #f5deb3;
+        padding: 10px;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 1rem;
+        resize: none;
+        outline: none;
+        transition: border-color 0.3s;
+        text-align: center; /* Eingabetext mittig */
+    }
+
+    textarea:focus {
+        border-color: #ff69b4;
+    }
+
+    label {
+        color: #ff69b4;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        font-weight: bold;
+        letter-spacing: 1px;
+        text-align: center;
+        width: 100%; /* Label ebenfalls an Containerbreite anpassen */
+    }
+</style>
+</head>
+<body>
+
+<div class="bubble">
+    <div class="star star-tl">✦</div>
+    <div class="star star-tr">✦</div>
+    <div class="star star-bl">✦</div>
+    <div class="star star-br">✦</div>
+
+    <div id="placeholder">denkt nach ...</div>
+    <div id="dynamic-text"></div>
+</div>
+
+<div class="input-container">
+    <label for="user-input">Schreibe deine Magie (Enter zum Senden):</label>
+    <textarea id="user-input" rows="4" placeholder="..."></textarea>
+</div>
+
+<script>
+    const inputField = document.getElementById('user-input');
+    const displayBox = document.getElementById('dynamic-text');
+    const placeholder = document.getElementById('placeholder');
+    let magicTimer;
+    let isAnimating = false;
+
+    inputField.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            if (isAnimating) return;
+
+            const val = inputField.value.trim();
+            if (val === "") return;
+
+            isAnimating = true;
+            clearTimeout(magicTimer);
+
+            displayBox.textContent = val;
+            displayBox.style.top = "0";
+            displayBox.className = "input-style fade-animation";
+            placeholder.style.opacity = "0";
+
+            inputField.value = "";
+
+            const scrollAmount = displayBox.scrollHeight - displayBox.parentElement.clientHeight;
+            if(scrollAmount > 0){
+                displayBox.animate([
+                    { transform: 'translateY(0)' },
+                    { transform: `translateY(-${scrollAmount}px)` }
+                ], {
+                    duration: 10000, 
+                    easing: 'linear',
+                    fill: 'forwards'
+                });
+            }
+
+            magicTimer = setTimeout(() => {
+                displayBox.style.opacity = "0";
+                setTimeout(() => {
+                    displayBox.textContent = "";
+                    displayBox.className = "";
+                    displayBox.style.opacity = "1";
+                    placeholder.style.opacity = "0.6";
+                    isAnimating = false;
+                }, 600);
+            }, 20000);
+        }
+    });
+</script>
+
+</body>
+</html>
